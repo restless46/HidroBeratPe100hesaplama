@@ -1,0 +1,354 @@
+
+<!DOCTYPE html>
+
+<html lang="tr">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
+<meta content="#0b0f12" name="theme-color"/>
+<title>PE100 Hesaplama Aracı – Fiyat • Nakliye • Maliyet</title>
+<style>
+:root{
+  --bg:#0b0f12; --card:#11161b; --ink:#eaf2f7; --muted:#9fb3c8; --accent:#2dd4bf; --danger:#f87171; --line:#1d2a33;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system, system-ui, Segoe UI, Roboto}
+.wrap{max-width:1180px;margin:0 auto;padding:calc(env(safe-area-inset-top,0) + 16px) 16px calc(env(safe-area-inset-bottom,0) + 24px)}
+h1{font-size:22px;margin:0 0 10px}
+p.lead{margin:0 0 12px;color:var(--muted)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{border:1px solid var(--line);background:#0e141a;color:var(--ink);padding:10px 14px;border-radius:999px;cursor:pointer}
+.tab.active{background:var(--accent);color:#002521;border-color:transparent;font-weight:800}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(12,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+input,select{width:100%;padding:12px;background:#0e141a;border:1px solid #22303a;border-radius:12px;color:var(--ink);font-size:16px}
+input:focus,select:focus{outline:none;border-color:var(--accent)}
+.btn{display:inline-flex;gap:8px;align-items:center;background:var(--accent);color:#002521;border:0;border-radius:12px;padding:12px 14px;font-weight:700;cursor:pointer;font-size:16px}
+.btn:active{transform:translateY(1px)}
+.row-6{grid-column:span 6} .row-4{grid-column:span 4} .row-3{grid-column:span 3} .row-12{grid-column:span 12}
+.muted{color:var(--muted)} .warn{color:var(--danger);font-weight:700}
+.kv{background:#0e141a;border:1px solid var(--line);border-radius:12px;padding:10px}
+.kv .k{font-size:12px;color:var(--muted)} .kv .v{font-size:18px;font-weight:800}
+.result{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tbl{width:100%;border-collapse:collapse;margin-top:12px;font-size:15px}
+.tbl th,.tbl td{border-bottom:1px dashed var(--line);padding:10px;text-align:left}
+.tbl th{border-bottom:1px solid var(--line)}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;background:#0e141a;border:1px solid var(--line);font-size:12px;color:var(--muted)}
+.switch{display:inline-flex;align-items:center;gap:8px}
+.switch input{width:auto}
+hr.sep{border:0;border-top:1px solid var(--line);margin:10px 0}
+section{display:none}
+section.active{display:block}
+@media (max-width:980px){
+  .row-6,.row-4,.row-3{grid-column:span 12}
+  .result{grid-template-columns:1fr}
+}
+code.small{font-size:12px;color:#8fbdda}
+.footer{margin-top:18px;color:var(--muted);font-size:12px}
+.header-note{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.header-note .hint{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="header-note">
+<h1>PE100 Hesaplama Aracı</h1>
+<div class="hint">  → <b>Beraat Kılıçaslan</b></div>
+</div>
+<p class="lead">  Basit (Fiyat Hesaplama) .  Nakliye (1 Tır İçin Tahmini hesaplama aracı). </p>
+<div class="tabs"><button class="tab active" data-tab="basit">Basit</button><button class="tab" data-tab="nakliye">Nakliye</button></div>
+<!-- Nakliye (Kapasite) -->
+<!-- Basit (USD/kg × Kur) -->
+<section id="nakliye">
+<div class="grid">
+<div class="card row-6">
+<div class="grid">
+<div class="row-4">
+<label>PN</label><select id="n_pn"></select>
+</div>
+<div class="row-4">
+<label>Min DN (mm)</label><input id="n_minDn" min="0" step="1" type="number" value="0"/>
+</div>
+<div class="row-4">
+<label>Boru uzunluğu (m)</label><input id="n_len" step="0.1" type="number" value="13.5"/>
+</div>
+<div class="row-4"><label>En (m)</label><input id="n_w" step="0.01" type="number" value="2.45"/></div>
+<div class="row-4"><label>Yükseklik (m)</label><input id="n_h" step="0.01" type="number" value="3.00"/></div>
+<div class="row-4"><label>Boy (m)</label><input id="n_l" step="0.1" type="number" value="13.5"/></div>
+<div class="row-4"><label>Yük limiti (t)</label><input id="n_payload" step="0.1" type="number" value="26"/></div>
+</div>
+<div style="margin-top:12px;display:flex;justify-content:flex-end"><button class="btn" id="n_calc">Hesapla</button></div>
+<div class="muted" style="margin-top:8px">
+<span class="badge">Model</span> Hex dizilim
+          <span class="badge">Formül</span> <code class="small">rows=⌊(H-d)/(d√3/2)⌋+1; even=⌊W/d⌋; odd=⌊(W-0.5d)/d⌋</code>
+</div>
+</div>
+<div class="card row-6">
+<h3 style="margin:0 0 8px;font-size:18px">Özet</h3>
+<div class="result">
+<div class="kv"><div class="k">Adet</div><div class="v" id="n_cross">–</div></div>
+<div class="kv"><div class="k">Segment</div><div class="v" id="n_seg">–</div></div>
+<div class="kv"><div class="k">Geo toplam</div><div class="v" id="n_geo">–</div></div>
+<div class="kv"><div class="k">Maks (26t)</div><div class="v" id="n_maxw">–</div></div>
+<div class="kv"><div class="k">Nihai adet</div><div class="v" id="n_final">–</div></div>
+<div class="kv"><div class="k">Tonaj (t)</div><div class="v" id="n_tons">–</div></div>
+</div>
+<div class="muted" id="n_note" style="margin-top:8px"></div>
+<div style="margin-top:8px"><code class="small" id="n_detail"></code></div>
+</div>
+<div class="card row-12">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+<h3 id="n_tableTitle" style="margin:0;font-size:18px">Tablo</h3>
+<button class="btn" id="n_export">CSV</button>
+</div>
+<div id="n_tableWrap"></div>
+</div>
+</div>
+</section><section class="active" id="basit">
+<div class="grid">
+<div class="card row-6">
+<div class="grid">
+<div class="row-4"><label>DN (mm)</label><select id="b_dn"></select></div>
+<div class="row-4"><label>PN</label><select id="b_pn"></select></div>
+<div class="row-4"><label>kg/m (otomatik)</label><input id="b_kgpm" inputmode="decimal" step="0.01" type="number"/></div>
+</div>
+<div class="grid">
+<div class="row-4"><label>Uzunluk (metre)</label><input id="b_meters" step="1" type="number" value="100"/></div>
+<div class="row-4"><label>Fiyat (USD/kg)</label><input id="b_usdkg" step="0.01" type="number" value="1.90"/></div>
+<div class="row-4"><label>Kur (USD→TL)</label><input id="b_usdtry" step="0.01" type="number" value="41.50"/></div>
+</div>
+<div style="margin-top:12px;display:flex;justify-content:flex-end"><button class="btn" id="b_calc">Hesapla</button></div>
+</div>
+<div class="card row-6">
+<h3 style="margin:0 0 8px;font-size:18px">Özet</h3>
+<div class="result">
+<div class="kv"><div class="k">KG/MT</div><div class="v" id="b_outKgMt">–</div></div>
+<div class="kv"><div class="k">Toplam kg</div><div class="v" id="b_outNetKg">–</div></div>
+<div class="kv"><div class="k">KDV Hariç Toplam</div><div class="v" id="b_outTotal">–</div></div>
+<div class="kv"><div class="k">Birim Fiyat (₺/m)</div><div class="v" id="b_outUnit">–</div></div><div class="kv"><div class="k">KDV Dahil Toplam</div><div class="v" id="b_outTotalInc">–</div></div></div>
+</div>
+</div>
+</section><div class="footer">
+    Hidroplastik/Pazarlama
+  </div>
+</div>
+<script>
+const DATA = {"byPN": {"PN4": [{"dn": 75, "kgpm": 0.46, "sdr": "SDR41"}, {"dn": 90, "kgpm": 0.64, "sdr": "SDR41"}, {"dn": 110, "kgpm": 0.91, "sdr": "SDR41"}, {"dn": 125, "kgpm": 1.19, "sdr": "SDR41"}, {"dn": 140, "kgpm": 1.51, "sdr": "SDR41"}, {"dn": 160, "kgpm": 1.97, "sdr": "SDR41"}, {"dn": 180, "kgpm": 2.43, "sdr": "SDR41"}, {"dn": 200, "kgpm": 3.01, "sdr": "SDR41"}, {"dn": 225, "kgpm": 3.8, "sdr": "SDR41"}, {"dn": 250, "kgpm": 4.76, "sdr": "SDR41"}, {"dn": 280, "kgpm": 5.94, "sdr": "SDR41"}, {"dn": 315, "kgpm": 7.45, "sdr": "SDR41"}, {"dn": 355, "kgpm": 9.49, "sdr": "SDR41"}, {"dn": 400, "kgpm": 12.05, "sdr": "SDR41"}, {"dn": 450, "kgpm": 15.21, "sdr": "SDR41"}, {"dn": 500, "kgpm": 18.9, "sdr": "SDR41"}, {"dn": 560, "kgpm": 23.58, "sdr": "SDR41"}, {"dn": 630, "kgpm": 29.82, "sdr": "SDR41"}, {"dn": 710, "kgpm": 37.96, "sdr": "SDR41"}, {"dn": 800, "kgpm": 48.19, "sdr": "SDR41"}], "PN5": [{"dn": 63, "kgpm": 0.38, "sdr": "SDR33"}, {"dn": 75, "kgpm": 0.53, "sdr": "SDR33"}, {"dn": 90, "kgpm": 0.77, "sdr": "SDR33"}, {"dn": 110, "kgpm": 1.14, "sdr": "SDR33"}, {"dn": 125, "kgpm": 1.49, "sdr": "SDR33"}, {"dn": 140, "kgpm": 1.84, "sdr": "SDR33"}, {"dn": 160, "kgpm": 2.39, "sdr": "SDR33"}, {"dn": 180, "kgpm": 3.02, "sdr": "SDR33"}, {"dn": 200, "kgpm": 3.79, "sdr": "SDR33"}, {"dn": 225, "kgpm": 4.74, "sdr": "SDR33"}, {"dn": 250, "kgpm": 5.88, "sdr": "SDR33"}, {"dn": 280, "kgpm": 7.35, "sdr": "SDR33"}, {"dn": 315, "kgpm": 9.33, "sdr": "SDR33"}, {"dn": 355, "kgpm": 11.82, "sdr": "SDR33"}, {"dn": 400, "kgpm": 15.02, "sdr": "SDR33"}, {"dn": 450, "kgpm": 18.96, "sdr": "SDR33"}, {"dn": 500, "kgpm": 23.36, "sdr": "SDR33"}, {"dn": 560, "kgpm": 29.41, "sdr": "SDR33"}, {"dn": 630, "kgpm": 37.13, "sdr": "SDR33"}, {"dn": 710, "kgpm": 47.26, "sdr": "SDR33"}, {"dn": 800, "kgpm": 59.85, "sdr": "SDR33"}], "PN6": [{"dn": 50, "kgpm": 0.3, "sdr": "SDR26"}, {"dn": 63, "kgpm": 0.48, "sdr": "SDR26"}, {"dn": 75, "kgpm": 0.66, "sdr": "SDR26"}, {"dn": 90, "kgpm": 0.95, "sdr": "SDR26"}, {"dn": 110, "kgpm": 1.41, "sdr": "SDR26"}, {"dn": 125, "kgpm": 1.82, "sdr": "SDR26"}, {"dn": 140, "kgpm": 2.3, "sdr": "SDR26"}, {"dn": 160, "kgpm": 3.01, "sdr": "SDR26"}, {"dn": 180, "kgpm": 3.78, "sdr": "SDR26"}, {"dn": 200, "kgpm": 4.67, "sdr": "SDR26"}, {"dn": 225, "kgpm": 5.87, "sdr": "SDR26"}, {"dn": 250, "kgpm": 7.3, "sdr": "SDR26"}, {"dn": 280, "kgpm": 9.1, "sdr": "SDR26"}, {"dn": 315, "kgpm": 11.57, "sdr": "SDR26"}, {"dn": 355, "kgpm": 14.65, "sdr": "SDR26"}, {"dn": 400, "kgpm": 18.58, "sdr": "SDR26"}, {"dn": 450, "kgpm": 23.5, "sdr": "SDR26"}, {"dn": 500, "kgpm": 28.99, "sdr": "SDR26"}, {"dn": 560, "kgpm": 36.38, "sdr": "SDR26"}, {"dn": 630, "kgpm": 46.1, "sdr": "SDR26"}, {"dn": 710, "kgpm": 58.63, "sdr": "SDR26"}, {"dn": 800, "kgpm": 74.34, "sdr": "SDR26"}], "PN8": [{"dn": 40, "kgpm": 0.24, "sdr": "SDR21"}, {"dn": 50, "kgpm": 0.36, "sdr": "SDR21"}, {"dn": 63, "kgpm": 0.57, "sdr": "SDR21"}, {"dn": 75, "kgpm": 0.81, "sdr": "SDR21"}, {"dn": 90, "kgpm": 1.16, "sdr": "SDR21"}, {"dn": 110, "kgpm": 1.75, "sdr": "SDR21"}, {"dn": 125, "kgpm": 2.25, "sdr": "SDR21"}, {"dn": 140, "kgpm": 2.81, "sdr": "SDR21"}, {"dn": 160, "kgpm": 3.69, "sdr": "SDR21"}, {"dn": 180, "kgpm": 4.64, "sdr": "SDR21"}, {"dn": 200, "kgpm": 5.76, "sdr": "SDR21"}, {"dn": 225, "kgpm": 7.29, "sdr": "SDR21"}, {"dn": 250, "kgpm": 8.93, "sdr": "SDR21"}, {"dn": 280, "kgpm": 11.25, "sdr": "SDR21"}, {"dn": 315, "kgpm": 14.18, "sdr": "SDR21"}, {"dn": 355, "kgpm": 18.0, "sdr": "SDR21"}, {"dn": 400, "kgpm": 22.92, "sdr": "SDR21"}, {"dn": 450, "kgpm": 29.02, "sdr": "SDR21"}, {"dn": 500, "kgpm": 35.85, "sdr": "SDR21"}, {"dn": 560, "kgpm": 44.86, "sdr": "SDR21"}, {"dn": 630, "kgpm": 56.7, "sdr": "SDR21"}, {"dn": 710, "kgpm": 72.2, "sdr": "SDR21"}, {"dn": 800, "kgpm": 91.45, "sdr": "SDR21"}], "PN10": [{"dn": 25, "kgpm": 0.14, "sdr": "SDR17"}, {"dn": 32, "kgpm": 0.19, "sdr": "SDR17"}, {"dn": 40, "kgpm": 0.28, "sdr": "SDR17"}, {"dn": 50, "kgpm": 0.44, "sdr": "SDR17"}, {"dn": 63, "kgpm": 0.71, "sdr": "SDR17"}, {"dn": 75, "kgpm": 1.0, "sdr": "SDR17"}, {"dn": 90, "kgpm": 1.44, "sdr": "SDR17"}, {"dn": 110, "kgpm": 2.15, "sdr": "SDR17"}, {"dn": 125, "kgpm": 2.74, "sdr": "SDR17"}, {"dn": 140, "kgpm": 3.44, "sdr": "SDR17"}, {"dn": 160, "kgpm": 4.5, "sdr": "SDR17"}, {"dn": 180, "kgpm": 5.71, "sdr": "SDR17"}, {"dn": 200, "kgpm": 7.05, "sdr": "SDR17"}, {"dn": 225, "kgpm": 8.93, "sdr": "SDR17"}, {"dn": 250, "kgpm": 10.97, "sdr": "SDR17"}, {"dn": 280, "kgpm": 13.77, "sdr": "SDR17"}, {"dn": 315, "kgpm": 17.45, "sdr": "SDR17"}, {"dn": 355, "kgpm": 22.19, "sdr": "SDR17"}, {"dn": 400, "kgpm": 28.09, "sdr": "SDR17"}, {"dn": 450, "kgpm": 35.6, "sdr": "SDR17"}, {"dn": 500, "kgpm": 44.0, "sdr": "SDR17"}, {"dn": 560, "kgpm": 55.1, "sdr": "SDR17"}, {"dn": 630, "kgpm": 69.82, "sdr": "SDR17"}, {"dn": 710, "kgpm": 88.58, "sdr": "SDR17"}, {"dn": 800, "kgpm": 112.38, "sdr": "SDR17"}], "PN12.5": [{"dn": 25, "kgpm": 0.14, "sdr": "SDR13.6"}, {"dn": 32, "kgpm": 0.22, "sdr": "SDR13.6"}, {"dn": 40, "kgpm": 0.35, "sdr": "SDR13.6"}, {"dn": 50, "kgpm": 0.54, "sdr": "SDR13.6"}, {"dn": 63, "kgpm": 0.86, "sdr": "SDR13.6"}, {"dn": 75, "kgpm": 1.22, "sdr": "SDR13.6"}, {"dn": 90, "kgpm": 1.76, "sdr": "SDR13.6"}, {"dn": 110, "kgpm": 2.6, "sdr": "SDR13.6"}, {"dn": 125, "kgpm": 3.36, "sdr": "SDR13.6"}, {"dn": 140, "kgpm": 4.21, "sdr": "SDR13.6"}, {"dn": 160, "kgpm": 5.51, "sdr": "SDR13.6"}, {"dn": 180, "kgpm": 6.98, "sdr": "SDR13.6"}, {"dn": 200, "kgpm": 8.58, "sdr": "SDR13.6"}, {"dn": 225, "kgpm": 10.9, "sdr": "SDR13.6"}, {"dn": 250, "kgpm": 13.42, "sdr": "SDR13.6"}, {"dn": 280, "kgpm": 16.83, "sdr": "SDR13.6"}, {"dn": 315, "kgpm": 21.33, "sdr": "SDR13.6"}, {"dn": 355, "kgpm": 27.04, "sdr": "SDR13.6"}, {"dn": 400, "kgpm": 34.32, "sdr": "SDR13.6"}, {"dn": 450, "kgpm": 43.47, "sdr": "SDR13.6"}, {"dn": 500, "kgpm": 53.7, "sdr": "SDR13.6"}, {"dn": 560, "kgpm": 67.33, "sdr": "SDR13.6"}, {"dn": 630, "kgpm": 85.14, "sdr": "SDR13.6"}, {"dn": 710, "kgpm": 108.17, "sdr": "SDR13.6"}, {"dn": 800, "kgpm": 137.3, "sdr": "SDR13.6"}], "PN16": [{"dn": 20, "kgpm": 0.11, "sdr": "SDR11"}, {"dn": 25, "kgpm": 0.17, "sdr": "SDR11"}, {"dn": 32, "kgpm": 0.27, "sdr": "SDR11"}, {"dn": 40, "kgpm": 0.42, "sdr": "SDR11"}, {"dn": 50, "kgpm": 0.66, "sdr": "SDR11"}, {"dn": 63, "kgpm": 1.05, "sdr": "SDR11"}, {"dn": 75, "kgpm": 1.46, "sdr": "SDR11"}, {"dn": 90, "kgpm": 2.11, "sdr": "SDR11"}, {"dn": 110, "kgpm": 3.15, "sdr": "SDR11"}, {"dn": 125, "kgpm": 4.08, "sdr": "SDR11"}, {"dn": 140, "kgpm": 5.09, "sdr": "SDR11"}, {"dn": 160, "kgpm": 6.69, "sdr": "SDR11"}, {"dn": 180, "kgpm": 8.45, "sdr": "SDR11"}, {"dn": 200, "kgpm": 10.42, "sdr": "SDR11"}, {"dn": 225, "kgpm": 13.21, "sdr": "SDR11"}, {"dn": 250, "kgpm": 16.25, "sdr": "SDR11"}, {"dn": 280, "kgpm": 20.37, "sdr": "SDR11"}, {"dn": 315, "kgpm": 25.8, "sdr": "SDR11"}, {"dn": 355, "kgpm": 32.74, "sdr": "SDR11"}, {"dn": 400, "kgpm": 41.59, "sdr": "SDR11"}, {"dn": 450, "kgpm": 52.71, "sdr": "SDR11"}, {"dn": 500, "kgpm": 65.02, "sdr": "SDR11"}, {"dn": 560, "kgpm": 81.49, "sdr": "SDR11"}, {"dn": 630, "kgpm": 103.21, "sdr": "SDR11"}, {"dn": 710, "kgpm": 131.16, "sdr": "SDR11"}, {"dn": 800, "kgpm": 166.77, "sdr": "SDR11"}], "PN20": [{"dn": 20, "kgpm": 0.13, "sdr": "SDR9"}, {"dn": 25, "kgpm": 0.21, "sdr": "SDR9"}, {"dn": 32, "kgpm": 0.32, "sdr": "SDR9"}, {"dn": 40, "kgpm": 0.5, "sdr": "SDR9"}, {"dn": 50, "kgpm": 0.78, "sdr": "SDR9"}, {"dn": 63, "kgpm": 1.25, "sdr": "SDR9"}, {"dn": 75, "kgpm": 1.76, "sdr": "SDR9"}, {"dn": 90, "kgpm": 2.54, "sdr": "SDR9"}, {"dn": 110, "kgpm": 3.79, "sdr": "SDR9"}, {"dn": 125, "kgpm": 4.9, "sdr": "SDR9"}, {"dn": 140, "kgpm": 6.15, "sdr": "SDR9"}, {"dn": 160, "kgpm": 8.01, "sdr": "SDR9"}, {"dn": 180, "kgpm": 10.12, "sdr": "SDR9"}, {"dn": 200, "kgpm": 12.53, "sdr": "SDR9"}, {"dn": 225, "kgpm": 15.86, "sdr": "SDR9"}, {"dn": 250, "kgpm": 19.52, "sdr": "SDR9"}, {"dn": 280, "kgpm": 24.52, "sdr": "SDR9"}, {"dn": 315, "kgpm": 31.03, "sdr": "SDR9"}, {"dn": 355, "kgpm": 39.43, "sdr": "SDR9"}, {"dn": 400, "kgpm": 50.03, "sdr": "SDR9"}, {"dn": 450, "kgpm": 63.34, "sdr": "SDR9"}, {"dn": 500, "kgpm": 78.08, "sdr": "SDR9"}, {"dn": 560, "kgpm": 97.54, "sdr": "SDR9"}], "PN25": [{"dn": 20, "kgpm": 0.16, "sdr": "SDR7.4"}, {"dn": 25, "kgpm": 0.24, "sdr": "SDR7.4"}, {"dn": 32, "kgpm": 0.38, "sdr": "SDR7.4"}, {"dn": 40, "kgpm": 0.6, "sdr": "SDR7.4"}, {"dn": 50, "kgpm": 0.94, "sdr": "SDR7.4"}, {"dn": 63, "kgpm": 1.47, "sdr": "SDR7.4"}, {"dn": 75, "kgpm": 2.1, "sdr": "SDR7.4"}, {"dn": 90, "kgpm": 3.01, "sdr": "SDR7.4"}, {"dn": 110, "kgpm": 4.51, "sdr": "SDR7.4"}, {"dn": 125, "kgpm": 5.81, "sdr": "SDR7.4"}, {"dn": 140, "kgpm": 7.31, "sdr": "SDR7.4"}, {"dn": 160, "kgpm": 9.53, "sdr": "SDR7.4"}, {"dn": 180, "kgpm": 12.04, "sdr": "SDR7.4"}, {"dn": 200, "kgpm": 14.9, "sdr": "SDR7.4"}, {"dn": 225, "kgpm": 18.84, "sdr": "SDR7.4"}, {"dn": 250, "kgpm": 23.25, "sdr": "SDR7.4"}, {"dn": 280, "kgpm": 29.16, "sdr": "SDR7.4"}, {"dn": 315, "kgpm": 36.92, "sdr": "SDR7.4"}, {"dn": 355, "kgpm": 46.83, "sdr": "SDR7.4"}, {"dn": 400, "kgpm": 59.5, "sdr": "SDR7.4"}, {"dn": 450, "kgpm": 75.27, "sdr": "SDR7.4"}]}, "pnList": ["PN4", "PN5", "PN6", "PN8", "PN10", "PN12.5", "PN16", "PN20", "PN25"], "dnList": [20, 25, 32, 40, 50, 63, 75, 90, 110, 125, 140, 160, 180, 200, 225, 250, 280, 315, 355, 400, 450, 500, 560, 630, 710, 800]};
+
+// Tabs
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// Helpers
+function money(n){ return isFinite(n) ? n.toLocaleString('tr-TR',{minimumFractionDigits:2, maximumFractionDigits:2}) : '–'; }
+function fmt(n){ return (typeof n==='number' && isFinite(n)) ? n.toLocaleString('tr-TR') : '–'; }
+function fmtt(n){ return (typeof n==='number' && isFinite(n)) ? n.toLocaleString('tr-TR',{minimumFractionDigits:3,maximumFractionDigits:3}) : '–'; }
+function hexPackCount(W,H,d){
+  if(d<=0 || d>Math.min(W,H)) return 0;
+  const rows = Math.floor((H - d) / (d*Math.sqrt(3)/2)) + 1;
+  if(rows<=0) return 0;
+  const even = Math.floor(W/d);
+  const odd = Math.floor((W - 0.5*d)/d);
+  let total = 0;
+  for(let i=0;i<rows;i++) total += (i%2===0?even:Math.max(0,odd));
+  return total;
+}
+
+// ===== Basit =====
+const b = {
+  dn: document.getElementById('b_dn'),
+  pn: document.getElementById('b_pn'),
+  kgpm: document.getElementById('b_kgpm'),
+  meters: document.getElementById('b_meters'),
+  usdkg: document.getElementById('b_usdkg'),
+  usdtry: document.getElementById('b_usdtry'),
+  outKgMt: document.getElementById('b_outKgMt'),
+  outNetKg: document.getElementById('b_outNetKg'),
+  outTotal: document.getElementById('b_outTotal'),
+  outUnit: document.getElementById('b_outUnit'),
+  outTotalInc: document.getElementById('b_outTotalInc'),
+  calc: document.getElementById('b_calc'),
+};
+DATA.dnList.forEach(dn => { const o=document.createElement('option'); o.value=dn; o.textContent='DN'+dn; b.dn.appendChild(o); });
+DATA.pnList.forEach(pn => { const o=document.createElement('option'); o.value=pn; o.textContent=pn; b.pn.appendChild(o); });
+b.pn.value = DATA.pnList.includes('PN10')?'PN10':DATA.pnList[0];
+b.dn.value = DATA.dnList.includes(110)?110:DATA.dnList[0];
+function b_syncKgpm(){
+  const rec = (DATA.byPN[b.pn.value]||[]).find(x=>x.dn===parseInt(b.dn.value,10));
+  b.kgpm.value = rec ? rec.kgpm : '';
+}
+b.dn.addEventListener('change', ()=>{ b_syncKgpm(); b_compute(); });
+b.pn.addEventListener('change', ()=>{ b_syncKgpm(); b_compute(); });
+[b.kgpm,b.meters,b.usdkg,b.usdtry].forEach(el=>el.addEventListener('input', b_compute));
+b.calc.addEventListener('click', b_compute);
+b_syncKgpm();
+function b_compute(){
+  const kgmt = parseFloat(b.kgpm.value)||0;
+  const meters = parseFloat(b.meters.value)||0;
+  const usdkg = parseFloat(b.usdkg.value)||0;
+  const usdtry = parseFloat(b.usdtry.value)||0;
+  const netkg = kgmt * meters;
+  const unitTL = kgmt * usdkg * usdtry; // ₺/m
+  const total = netkg * usdkg * usdtry; // KDV hariç toplam
+  const totalInc = total * 1.20; // +%20 KDV
+  b.outKgMt.textContent = kgmt ? kgmt.toFixed(2) : '–';
+  b.outNetKg.textContent = fmt(netkg);
+  b.outTotal.textContent = '₺ '+money(total);
+  if (b.outUnit) b.outUnit.textContent = '₺ '+money(unitTL);
+  if (b.outTotalInc) b.outTotalInc.textContent = '₺ '+money(totalInc);
+}
+b_compute();
+
+// ===== Nakliye =====
+const n = {
+  pn: document.getElementById('n_pn'),
+  minDn: document.getElementById('n_minDn'),
+  len: document.getElementById('n_len'),
+  w: document.getElementById('n_w'),
+  h: document.getElementById('n_h'),
+  l: document.getElementById('n_l'),
+  payload: document.getElementById('n_payload'),
+  calc: document.getElementById('n_calc'),
+  cross: document.getElementById('n_cross'),
+  seg: document.getElementById('n_seg'),
+  geo: document.getElementById('n_geo'),
+  maxw: document.getElementById('n_maxw'),
+  final: document.getElementById('n_final'),
+  tons: document.getElementById('n_tons'),
+  note: document.getElementById('n_note'),
+  detail: document.getElementById('n_detail'),
+  tableWrap: document.getElementById('n_tableWrap'),
+  tableTitle: document.getElementById('n_tableTitle'),
+  export: document.getElementById('n_export'),
+};
+DATA.pnList.forEach(pn => { const o=document.createElement('option'); o.value=pn; o.textContent=pn; n.pn.appendChild(o); });
+n.pn.value = DATA.pnList.includes('PN10')?'PN10':DATA.pnList[0];
+[n.minDn,n.len,n.w,n.h,n.l,n.payload].forEach(el=>el.addEventListener('input', n_compute));
+n.calc.addEventListener('click', n_compute);
+n.export.addEventListener('click', n_exportCSV);
+function n_compute(){
+  const pn = n.pn.value;
+  const minDn = parseFloat(n.minDn.value)||0;
+  const list = (DATA.byPN[pn]||[]).filter(r=>r.dn>=minDn);
+  const W=parseFloat(n.w.value)||0, H=parseFloat(n.h.value)||0, L=parseFloat(n.l.value)||0, payload=parseFloat(n.payload.value)||0, Lp=parseFloat(n.len.value)||0;
+  const rows = list.map(rec=>{
+    const d = rec.dn/1000;
+    const perCross = hexPackCount(W,H,d);
+    const segments = Math.floor(L / Lp);
+    const totalGeo = perCross * segments;
+    const maxByWeight = Math.floor((payload*1000)/(rec.kgpm*Lp));
+    const finalCount = Math.min(totalGeo, maxByWeight);
+    const finalTons = finalCount * rec.kgpm * Lp / 1000;
+    const limiter = (finalCount===maxByWeight && maxByWeight < totalGeo) ? 'Ağırlık' :
+                    (finalCount===totalGeo && maxByWeight >= totalGeo) ? 'Geometri' : '-';
+    return {pn, dn:rec.dn, kgpm:rec.kgpm, perCross, segments, totalGeo, maxByWeight, finalCount, finalTons, limiter};
+  });
+  n_render(rows, `PN modu: ${pn} – ${rows.length} DN`);
+  if(rows.length){
+    const best = [...rows].sort((a,b)=>b.finalCount-a.finalCount)[0];
+    n.cross.textContent=fmt(best.perCross); n.seg.textContent=fmt(best.segments); n.geo.textContent=fmt(best.totalGeo);
+    n.maxw.textContent=fmt(best.maxByWeight); n.final.textContent=fmt(best.finalCount); n.tons.textContent=fmtt(best.finalTons);
+    n.note.innerHTML = `En yüksek adet: <b>${fmt(best.finalCount)}</b> (Limit: ${best.limiter})`;
+    n.detail.textContent = `Kesit ${W}×${H} m, Boy ${L} m, Boru L=${Lp} m, Yük limiti=${payload} t`;
+  } else {
+    n.cross.textContent=n.seg.textContent=n.geo.textContent=n.maxw.textContent=n.final.textContent=n.tons.textContent='–';
+    n.note.textContent=''; n.detail.textContent='';
+  }
+}
+function n_render(rows, title){
+  n.tableTitle.textContent = title;
+  const tbl = document.createElement('table');
+  tbl.className='tbl';
+  tbl.innerHTML = `
+    <thead><tr>
+      <th>PN</th><th>DN</th><th>kg/m</th><th>Adet</th><th>Segment</th><th>Geo</th><th>Maks (26t)</th><th><b>Nihai</b></th><th><b>Tonaj</b></th><th>Limit</th>
+    </tr></thead>
+    <tbody>
+      ${rows.map(r=>`<tr>
+        <td>${r.pn}</td><td>DN${r.dn}</td><td>${r.kgpm}</td><td>${fmt(r.perCross)}</td><td>${fmt(r.segments)}</td><td>${fmt(r.totalGeo)}</td><td>${fmt(r.maxByWeight)}</td><td><b>${fmt(r.finalCount)}</b></td><td><b>${fmtt(r.finalTons)}</b></td><td>${r.limiter}</td>
+      </tr>`).join('')}
+    </tbody>`;
+  n.tableWrap.innerHTML=''; n.tableWrap.appendChild(tbl);
+}
+function n_exportCSV(){
+  const tbl = document.querySelector('#nakliye table.tbl'); if(!tbl) return;
+  const rows = [...tbl.querySelectorAll('tr')].map(tr=>[...tr.children].map(td=>td.textContent.trim()));
+  const csv = rows.map(r=>r.join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}); const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download='nakliye_kapasite.csv'; a.click(); URL.revokeObjectURL(url);
+}
+n_compute();
+
+
+const f = {
+  pn: document.getElementById('f_pn'),
+  dn: document.getElementById('f_dn'),
+  kgpm: document.getElementById('f_kgpm'),
+  cur: document.getElementById('f_cur'),
+  len: document.getElementById('f_len'),
+  qty: document.getElementById('f_qty'),
+  qtyType: document.getElementById('f_qtyType'),
+  raw: document.getElementById('f_raw'),
+  scrap: document.getElementById('f_scrap'),
+  freight: document.getElementById('f_freight'),
+  oh: document.getElementById('f_oh'),
+  margin: document.getElementById('f_margin'),
+  vat: document.getElementById('f_vat'),
+  truckToggle: document.getElementById('f_truckToggle'),
+  truckBlock: document.getElementById('f_truckBlock'),
+  w: document.getElementById('f_w'),
+  h: document.getElementById('f_h'),
+  l: document.getElementById('f_l'),
+  payload: document.getElementById('f_payload'),
+  calc: document.getElementById('f_calc'),
+};
+DATA.pnList.forEach(pn => { const o=document.createElement('option'); o.value=pn; o.textContent=pn; f.pn.appendChild(o); });
+function f_updateDn(){
+  const list = DATA.byPN[f.pn.value]||[];
+  f.dn.innerHTML=''; list.forEach(r=>{const o=document.createElement('option');o.value=r.dn;o.textContent='DN'+r.dn;f.dn.appendChild(o);});
+  if(list.length){ f.dn.value=list[0].dn; }
+  f_syncKgpm();
+}
+function f_syncKgpm(){
+  const rec = (DATA.byPN[f.pn.value]||[]).find(x=>x.dn===parseInt(f.dn.value,10));
+  f.kgpm.value = rec ? rec.kgpm : '';
+}
+f.pn.addEventListener('change', ()=>{ f_updateDn(); });
+f.dn.addEventListener('change', ()=>{ f_syncKgpm(); });
+[f.kgpm,f.cur,f.len,f.qty,f.qtyType,f.raw,f.scrap,f.freight,f.oh,f.margin,f.vat,f.w,f.h,f.l,f.payload].forEach(el=>el.addEventListener('input', ()=>{}));
+f.truckToggle.addEventListener('change', ()=>{ f.truckBlock.style.display = f.truckToggle.checked?'block':'none'; });
+f.calc.addEventListener('click', ()=>{
+  const kgpm = parseFloat(f.kgpm.value)||0;
+  const Lp = parseFloat(f.len.value)||0;
+  const rawPrice = parseFloat(f.raw.value)||0;
+  const scrapPct = (parseFloat(f.scrap.value)||0)/100;
+  const freightPerM = parseFloat(f.freight.value)||0;
+  const ohPct = (parseFloat(f.oh.value)||0)/100;
+  const marginPct = (parseFloat(f.margin.value)||0)/100;
+  const vatPct = (parseFloat(f.vat.value)||0)/100;
+  const qty = parseFloat(f.qty.value)||0;
+  const qtyType = f.qtyType.value;
+  const meters = qtyType==='piece' ? qty*Lp : qty;
+  const rawPerM = kgpm * rawPrice * (1+scrapPct);
+  const basePerM = rawPerM + freightPerM;
+  const withOhPerM = basePerM * (1+ohPct);
+  const sellPerM = withOhPerM * (1+marginPct);
+  const totalEx = sellPerM * meters;
+  const totalInc = totalEx * (1+vatPct);
+  alert('Toplam (KDV hariç): ' + totalEx.toLocaleString('tr-TR', {minimumFractionDigits:2, maximumFractionDigits:2}) + '\nToplam (KDV dahil): ' + totalInc.toLocaleString('tr-TR', {minimumFractionDigits:2, maximumFractionDigits:2}));
+});
+f.pn.value = DATA.pnList.includes('PN10') ? 'PN10' : DATA.pnList[0];
+f_updateDn();
+</script>
+</body>
+</html>

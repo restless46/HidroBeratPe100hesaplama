@@ -1,2 +1,2 @@
-# HidroBeratPe100hesaplama
-basit hesaplama ve nakliye hesaplama aracı
+# HIDROPLASTIKV2
+PE100 Boruları maliyet, nakliye, basit hesap programları
